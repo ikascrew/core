@@ -3,6 +3,7 @@ package util
 import (
 	"bytes"
 	"fmt"
+	"image"
 	"strings"
 
 	"gocv.io/x/gocv"
@@ -112,6 +113,24 @@ func (v *Video) GetImage(f float64) (*gocv.Mat, error) {
 	v.owner.Set(gocv.VideoCapturePosFrames, f)
 	v.owner.Read(&m)
 	return &m, nil
+}
+
+// GetGoImage はフレーム位置 f の画像を標準の image.Image で返す。
+// gocv.Mat のライフサイクル(静止画は共有バッファ、動画は都度生成)を
+// 内包するため、呼び出し側は gocv に依存せずフレームを扱える
+func (v *Video) GetGoImage(f float64) (image.Image, error) {
+
+	m, err := v.GetImage(f)
+	if err != nil {
+		return nil, err
+	}
+
+	// 静止画(v.image)は Close で解放される共有バッファなのでここでは閉じない
+	if v.image == nil {
+		defer m.Close()
+	}
+
+	return m.ToImage()
 }
 
 func (v *Video) String() string {

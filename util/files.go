@@ -3,7 +3,6 @@ package util
 import (
 	"io/ioutil"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 )
@@ -30,9 +29,14 @@ func SearchDirectory(d string, target []string) ([]string, error) {
 			fName := elm.Name()
 			appFlag := false
 			if target != nil {
+				// target は "*.mp4" / ".mp4" / "mp4" のいずれの形式でも
+				// 拡張子として解釈する(大文字小文字は区別しない)
 				for _, ext := range target {
-					reg := regexp.MustCompile("(\\s" + ext + "$)")
-					if reg.Match([]byte(fName)) {
+					suffix := strings.TrimPrefix(ext, "*")
+					if !strings.HasPrefix(suffix, ".") {
+						suffix = "." + suffix
+					}
+					if strings.EqualFold(filepath.Ext(fName), suffix) {
 						appFlag = true
 						break
 					}

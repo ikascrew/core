@@ -24,7 +24,7 @@ func main() {
 
 	err := run(args)
 	if err != nil {
-		fmt.Println("Argument FilePath: %v", err)
+		fmt.Printf("Argument FilePath: %v\n", err)
 		os.Exit(1)
 	}
 
